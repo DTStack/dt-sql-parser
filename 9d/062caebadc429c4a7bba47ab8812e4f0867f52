@@ -1,0 +1,26 @@
+README-zh_CN.md
+  s_02a86ed8240ff1::t_ad86c40984dfc6 35-83,332,375,381,400-402,409-411,413-414,416,426-428,435-437,439,441-444
+README.md
+  s_02a86ed8240ff1::t_ad86c40984dfc6 36-84,333,375,382,401-403,410-412,414-415,417-444
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9d062caebadc429c4a7bba47ab8812e4f0867f52",
+  "prompts": {},
+  "humans": {
+    "h_3070dc1062bb3b": {
+      "author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_02a86ed8240ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ae8-a8e4-7570-81d5-833363ab848e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "liuxy0551 <liuxy0551@qq.com>"
+    }
+  }
+}
