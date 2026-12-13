@@ -32,6 +32,55 @@ dt-sql-parser 是一个基于 [ANTLR4](https://github.com/antlr/antlr4) 开发�
 
 <br/>
 
+## 功能列表
+
+- [语法校验](#语法校验syntax-validation)、[词法分析](#词法分析tokenizer)、[SQL 按语句切割](#sql-按语句切割)
+- 通过[访问者模式](#访问者模式visitor)或[监听器](#监听器listener)遍历语法树
+- [实体收集](#获取-sql-中出现的实体表名字段名等)、[自动补全](#自动补全code-completion)、[获取语义上下文](#获取语义上下文信息)
+
+下表列出各方言支持的类型，实际返回的类型取决于具体 SQL 语句。**✓** 表示支持，**—** 表示不支持。
+
+对于对象名称，**✓** 表示新建和引用均支持，只支持一种时标为「仅新建」或「仅引用」。例如，`CREATE TABLE t` 中的 `t` 是新建的表名（`tableCreate`），`FROM t` 中的 `t` 是引用的表名（`table`）。
+
+### 各方言的实体收集能力
+
+`getAllEntities(sql)` 通过 `entityContextType` 区分实体类型。建表时定义的列在 `tableCreate` 实体的 `columns` 中，查询结果列在 `queryResult` 实体的 `columns` 中。
+
+| 实体类型 | MySQL | Flink | Spark | Hive | PostgreSQL | Trino | Impala | GenericSQL |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Catalog | — | ✓ | — | — | — | ✓ | — | — |
+| Database | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Table | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Column | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Function | 仅新建 | 仅新建 | 仅新建 | 仅新建 | 仅新建 | — | 仅新建 | — |
+| Procedure | — | — | — | — | ✓ | — | — | — |
+| 查询结果 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 派生表 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| CTE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+- Spark 的 Namespace 和 Trino 的 Schema 对应 `database` 和 `databaseCreate`。PostgreSQL 收集数据库名，暂不单独收集 Schema 名。
+- `FROM` 中的派生表和公用表表达式（CTE）都用 `table` 表示，声明类型为 `TableDeclareType.EXPRESSION`。对于 `FROM` 中的子查询，GenericSQL 会收集内部查询结果，不单独生成派生表实体。
+- 根据方言和语句，实体还可能包含[别名、注释、列类型和关联实体](#实体额外信息说明)。
+
+### 各方言的自动补全能力
+
+`getSuggestionAtCaretPosition(sql, position)` 通过 `keywords` 返回候选关键字，通过 `syntax[].syntaxContextType` 返回光标处可填写的类型。例如，在 Flink 的 `FROM` 后可以补全 `table` 和 `view`。具体的表名和视图名由接入方从 SQL 实体或数据库元数据中获取。
+
+| 补全类型 | MySQL | Flink | Spark | Hive | PostgreSQL | Trino | Impala | GenericSQL |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 关键字 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Catalog | — | 仅引用 | — | — | — | ✓ | — | — |
+| Database | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Table | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Column | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Function | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 仅引用 |
+| Procedure | — | — | — | — | ✓ | — | — | — |
+| 表属性名和值 | — | ✓ | — | — | — | — | — | — |
+
+PostgreSQL 补全 Schema 名时也会返回 `database` 和 `databaseCreate`。Flink 中的 `tablePropertyKey` 和 `tablePropertyValue` 分别表示 `CREATE TABLE ... WITH (...)` 中的属性名和属性值。
+
 ## 与 MonacoEditor 集成
 我们提供了[monaco-sql-languages](https://github.com/DTStack/monaco-sql-languages)，通过它你可以轻易的将`dt-sql-parser`与`monaco-editor`集成。
 
@@ -280,7 +329,7 @@ console.log(sqlSlices)
 
     const flink = new FlinkSQL();
     const sql = 'SELECT * FROM tb';
-    const pos = { lineNumber: 1, column: 16 }; // tb 的后面
+    const pos = { lineNumber: 1, column: sql.length + 1 }; // tb 的后面
     const syntaxSuggestions = flink.getSuggestionAtCaretPosition(sql, pos)?.syntax;
   
     console.log(syntaxSuggestions);
@@ -323,13 +372,13 @@ console.log(sqlSlices)
 语法相关自动补全信息返回一个数组，数组中每一项代表该位置可以填写什么语法，比如上例中的输出结果代表该位置可以填写**表名**或者**视图名称**。其中 `syntaxContextType` 是可以补全的语法类型，`wordRanges` 是已经填写的内容。
 
 ### 获取 SQL 中出现的实体（表名、字段名等）
-调用 SQL 实例上的 `getAllEntities` 方法，传入 sql 文本和指定位置的行列号即可轻松获取。
+调用 `getAllEntities` 时传入 SQL 文本，还可以指定光标位置。下例会返回表 `tb` 和查询结果，查询结果的 `columns` 数组中包含通配符 `*`。
 ```typescript
   import { FlinkSQL } from 'dt-sql-parser';
 
   const flink = new FlinkSQL();
   const sql = 'SELECT * FROM tb;';
-  const pos = { lineNumber: 1, column: 16 }; // tb 的后面
+  const pos = { lineNumber: 1, column: 17 }; // tb 之后、分号之前
   const entities = flink.getAllEntities(sql, pos);
 
   console.log(entities);
@@ -343,55 +392,56 @@ console.log(sqlSlices)
     {
       entityContextType: 'table',
       text: 'tb',
-      declareType: 0,
-      isAccessible: true,
       position: {
         line: 1,
         startIndex: 14,
         endIndex: 15,
         startColumn: 15,
-        endColumn: 17
+        endColumn: 17,
+        startTokenIndex: 6,
+        endTokenIndex: 6
       },
       belongStmt: {
         stmtContextType: 'selectStmt',
         position: [Object],
         rootStmt: [Object],
         parentStmt: [Object],
-        isContainCaret: true
+        isContainCaret: true,
+        text: 'SELECT * FROM tb',
+        scopeDepth: 1
       },
+      declareType: 0,
+      _comment: null,
       relatedEntities: null,
-      columns: null,
-      _alias: null,
-      _comment: null
+      isAccessible: true
     },
     {
       entityContextType: 'queryResult',
       text: '*',
-      declareType: undefined,
-      isAccessible: null,
       position: {
         line: 1,
         startIndex: 7,
         endIndex: 7,
         startColumn: 8,
-        endColumn: 9
+        endColumn: 9,
+        startTokenIndex: 2,
+        endTokenIndex: 2
       },
       belongStmt: {
         stmtContextType: 'selectStmt',
         position: [Object],
         rootStmt: [Object],
         parentStmt: [Object],
-        isContainCaret: true
+        isContainCaret: true,
+        text: 'SELECT * FROM tb',
+        scopeDepth: 1
       },
-      relatedEntities: [
-        // relate to table entity
-      ],
-      columns: [
-        // relate to `*` column entity
-      ],
-      _alias: null,
+      declareType: undefined,
       _comment: null,
-    },
+      relatedEntities: [ [Object] ],
+      columns: [ [Object] ],
+      isAccessible: null
+    }
   ]
 */
 ```

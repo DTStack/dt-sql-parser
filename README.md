@@ -33,6 +33,55 @@ Additionally, it provides advanced features such as **SQL Validation**, **Code C
 
 <br/>
 
+## Features
+
+- [Validate SQL](#syntax-validation), [tokenize input](#tokenizer) and [split statements](#splitting-sql-statements).
+- Walk the parse tree with a [visitor](#visitor) or [listener](#listener).
+- [Collect entities](#get-all-entities-in-sql-eg-table-column), [get completion suggestions](#code-completion) and [inspect the semantic context](#get-semantic-context-information).
+
+The types returned depend on the dialect and SQL statement. **✓** means supported and **—** means unavailable.
+
+For object names, **✓** covers both definitions and references. **New** means definitions only and **Ref** means references only. For example, `CREATE TABLE t` defines `t` (`tableCreate`), while `FROM t` references it (`table`).
+
+### Entity collection by dialect
+
+`getAllEntities(sql)` identifies entities by `entityContextType`. The `columns` array holds column definitions on a `tableCreate` entity and selected columns on a `queryResult` entity.
+
+| Entity | MySQL | Flink | Spark | Hive | PostgreSQL | Trino | Impala | GenericSQL |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Catalog | — | ✓ | — | — | — | ✓ | — | — |
+| Database | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Table | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Column | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Function | New | New | New | New | New | — | New | — |
+| Procedure | — | — | — | — | ✓ | — | — | — |
+| Query result | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Derived table | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| CTE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+- Spark namespaces and Trino schemas use `database` and `databaseCreate`. PostgreSQL collects database names but does not collect schema names separately.
+- Derived tables in `FROM` and common table expressions (CTEs) use `table` with `TableDeclareType.EXPRESSION`. For a subquery in `FROM`, GenericSQL collects the inner query result without a separate derived table entity.
+- Depending on the dialect and statement, entities may include [aliases, comments, column types and related entities](#additional-entity-information).
+
+### Code completion by dialect
+
+`getSuggestionAtCaretPosition(sql, position)` returns keyword candidates in `keywords` and possible types at the caret in `syntax[].syntaxContextType`. For example, after `FROM`, Flink can suggest `table` and `view`. Your application supplies the actual names from SQL entities or database metadata.
+
+| Completion | MySQL | Flink | Spark | Hive | PostgreSQL | Trino | Impala | GenericSQL |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Keywords | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Catalog | — | Ref | — | — | — | ✓ | — | — |
+| Database | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Table | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Column | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Function | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Ref |
+| Procedure | — | — | — | — | ✓ | — | — | — |
+| Table property keys and values | — | ✓ | — | — | — | — | — | — |
+
+PostgreSQL also uses `database` and `databaseCreate` for schema names in completion. In Flink, `tablePropertyKey` and `tablePropertyValue` identify the key and value positions in a `CREATE TABLE ... WITH (...)` clause.
+
 ## Integrating SQL Parser with Monaco Editor
 
 We also have provided [monaco-sql-languages](https://github.com/DTStack/monaco-sql-languages) to easily to integrate `dt-sql-parser` with `monaco-editor`.
@@ -281,7 +330,7 @@ Call the `getSuggestionAtCaretPosition` method on the SQL instance, pass the SQL
 
     const flink = new FlinkSQL();
     const sql = 'SELECT * FROM tb';
-    const pos = { lineNumber: 1, column: 16 }; // after 'tb'
+    const pos = { lineNumber: 1, column: sql.length + 1 }; // after 'tb'
     const syntaxSuggestions = flink.getSuggestionAtCaretPosition(sql, pos)?.syntax;
 
     console.log(syntaxSuggestions);
@@ -323,14 +372,14 @@ The grammar-related code completion information returns an array, where each ite
 
 
 ### Get all entities in SQL (e.g. table, column)
-Call the `getAllEntities` method on the SQL instance, and pass in the sql text and the row and column numbers at the specified location to easily get them.
+Pass the SQL text and an optional caret position to `getAllEntities`. This example returns the table `tb` and a query result whose `columns` array contains `*`.
 
 ```typescript
   import { FlinkSQL } from 'dt-sql-parser';
 
   const flink = new FlinkSQL();
   const sql = 'SELECT * FROM tb;';
-  const pos = { lineNumber: 1, column: 16 }; // tb 的后面
+  const pos = { lineNumber: 1, column: 17 }; // after 'tb', before ';'
   const entities = flink.getAllEntities(sql, pos);
 
   console.log(entities);
@@ -349,19 +398,50 @@ Call the `getAllEntities` method on the SQL instance, and pass in the sql text a
         startIndex: 14,
         endIndex: 15,
         startColumn: 15,
-        endColumn: 17
+        endColumn: 17,
+        startTokenIndex: 6,
+        endTokenIndex: 6
       },
       belongStmt: {
         stmtContextType: 'selectStmt',
         position: [Object],
         rootStmt: [Object],
         parentStmt: [Object],
-        isContainCaret: true
+        isContainCaret: true,
+        text: 'SELECT * FROM tb',
+        scopeDepth: 1
       },
+      declareType: 0,
+      _comment: null,
       relatedEntities: null,
-      columns: null,
-      _alias: null,
-      _comment: null
+      isAccessible: true
+    },
+    {
+      entityContextType: 'queryResult',
+      text: '*',
+      position: {
+        line: 1,
+        startIndex: 7,
+        endIndex: 7,
+        startColumn: 8,
+        endColumn: 9,
+        startTokenIndex: 2,
+        endTokenIndex: 2
+      },
+      belongStmt: {
+        stmtContextType: 'selectStmt',
+        position: [Object],
+        rootStmt: [Object],
+        parentStmt: [Object],
+        isContainCaret: true,
+        text: 'SELECT * FROM tb',
+        scopeDepth: 1
+      },
+      declareType: undefined,
+      _comment: null,
+      relatedEntities: [ [Object] ],
+      columns: [ [Object] ],
+      isAccessible: null
     }
   ]
 */
