@@ -8,12 +8,14 @@ import {
     CreateCatalogContext,
     CreateDatabaseContext,
     CreateFunctionContext,
+    CreateMaterializedTableContext,
     CreateTableContext,
     CreateViewContext,
     DatabasePathContext,
     DatabasePathCreateContext,
     FunctionNameCreateContext,
     InsertStatementContext,
+    MetadataColumnDefinitionContext,
     OverWindowItemContext,
     PhysicalColumnDefinitionContext,
     QueryStatementContext,
@@ -23,6 +25,7 @@ import {
     SelectWindowItemColumnNameContext,
     SqlStatementContext,
     TableAllColumnsContext,
+    TableArgumentContext,
     TablePathContext,
     TablePathCreateContext,
     TableReferenceContext,
@@ -34,13 +37,17 @@ import { FlinkSqlParserListener } from '../../lib/flink/FlinkSqlParserListener';
 import {
     AttrName,
     ColumnDeclareType,
+    CommonEntityContext,
     EntityCollector,
+    isCommonEntityContext,
     StmtContextType,
     TableDeclareType,
 } from '../common/entityCollector';
 import { EntityContextType } from '../common/types';
 
 export class FlinkEntityCollector extends EntityCollector implements FlinkSqlParserListener {
+    private readonly tableFunctionInputs: CommonEntityContext[][] = [];
+
     /** ====== Entity Begin */
     exitCatalogPathCreate(ctx: CatalogPathCreateContext) {
         this.pushEntity(ctx, EntityContextType.CATALOG_CREATE);
@@ -63,24 +70,45 @@ export class FlinkEntityCollector extends EntityCollector implements FlinkSqlPar
         this.pushEntity(ctx, EntityContextType.DATABASE);
     }
 
+    // 表参数使用独立作用域，子查询已有自己的作用域
+    enterTableArgument(ctx: TableArgumentContext) {
+        if (ctx.tablePath()) {
+            this.pushStmt(ctx, StmtContextType.SELECT_STMT);
+        }
+    }
+
+    exitTableArgument(ctx: TableArgumentContext) {
+        if (ctx.tablePath()) {
+            this.popStmt();
+        }
+    }
+
     exitTablePath(ctx: TablePathContext) {
-        this.pushEntity(
+        const table = this.pushEntity(
             ctx,
             EntityContextType.TABLE,
             [
                 {
                     attrName: AttrName.alias,
-                    endContextList: [TableReferenceContext.name],
+                    endContextList: [TableArgumentContext.name, TableReferenceContext.name],
                 },
             ],
             {
                 declareType: TableDeclareType.LITERAL,
             }
         );
+        if (ctx.parent instanceof TableArgumentContext && table && isCommonEntityContext(table)) {
+            this.tableFunctionInputs.at(-1)?.push(table);
+        }
+    }
+
+    enterAtomFunctionTable() {
+        this.tableFunctionInputs.push([]);
     }
 
     exitAtomFunctionTable(ctx: AtomFunctionTableContext) {
-        this.pushEntity(
+        const inputs = this.tableFunctionInputs.pop();
+        const table = this.pushEntity(
             ctx,
             EntityContextType.TABLE,
             [
@@ -93,6 +121,22 @@ export class FlinkEntityCollector extends EntityCollector implements FlinkSqlPar
                 declareType: TableDeclareType.EXPRESSION,
             }
         );
+        if (inputs?.length && table && isCommonEntityContext(table)) {
+            table.relatedEntities = inputs;
+        }
+    }
+
+    protected override attachQueryResultToTable(
+        table: CommonEntityContext,
+        queryResults: CommonEntityContext[]
+    ): void {
+        const tableInputs = table.relatedEntities;
+        super.attachQueryResultToTable(table, queryResults);
+        if (tableInputs?.length) {
+            table.relatedEntities = [
+                ...new Set([...tableInputs, ...(table.relatedEntities ?? [])]),
+            ];
+        }
     }
 
     exitAtomExpressionTable(ctx: AtomExpressionTableContext) {
@@ -115,7 +159,7 @@ export class FlinkEntityCollector extends EntityCollector implements FlinkSqlPar
         this.pushEntity(ctx, EntityContextType.TABLE_CREATE, [
             {
                 attrName: AttrName.comment,
-                endContextList: [CreateTableContext.name],
+                endContextList: [CreateTableContext.name, CreateMaterializedTableContext.name],
             },
         ]);
     }
@@ -156,11 +200,17 @@ export class FlinkEntityCollector extends EntityCollector implements FlinkSqlPar
         this.pushEntity(ctx, EntityContextType.COLUMN_CREATE, [
             {
                 attrName: AttrName.comment,
-                endContextList: [PhysicalColumnDefinitionContext.name],
+                endContextList: [
+                    PhysicalColumnDefinitionContext.name,
+                    MetadataColumnDefinitionContext.name,
+                ],
             },
             {
                 attrName: AttrName.colType,
-                endContextList: [PhysicalColumnDefinitionContext.name],
+                endContextList: [
+                    PhysicalColumnDefinitionContext.name,
+                    MetadataColumnDefinitionContext.name,
+                ],
             },
         ]);
     }
@@ -259,6 +309,14 @@ export class FlinkEntityCollector extends EntityCollector implements FlinkSqlPar
     }
 
     exitCreateTable(ctx: CreateTableContext) {
+        this.popStmt();
+    }
+
+    enterCreateMaterializedTable(ctx: CreateMaterializedTableContext) {
+        this.pushStmt(ctx, StmtContextType.CREATE_TABLE_STMT);
+    }
+
+    exitCreateMaterializedTable(ctx: CreateMaterializedTableContext) {
         this.popStmt();
     }
 

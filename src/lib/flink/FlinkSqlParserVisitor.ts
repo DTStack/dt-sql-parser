@@ -20,6 +20,16 @@ import { ExplainDetailContext } from "./FlinkSqlParser.js";
 import { UseStatementContext } from "./FlinkSqlParser.js";
 import { UseModuleStatementContext } from "./FlinkSqlParser.js";
 import { ShowStatementContext } from "./FlinkSqlParser.js";
+import { ShowDatabaseScopeContext } from "./FlinkSqlParser.js";
+import { ShowLikeContext } from "./FlinkSqlParser.js";
+import { ShowLikeWithIlikeContext } from "./FlinkSqlParser.js";
+import { PlanStatementContext } from "./FlinkSqlParser.js";
+import { JobStatementContext } from "./FlinkSqlParser.js";
+import { CallStatementContext } from "./FlinkSqlParser.js";
+import { AnalyzeStatementContext } from "./FlinkSqlParser.js";
+import { PartitionSpecContext } from "./FlinkSqlParser.js";
+import { PartitionFieldContext } from "./FlinkSqlParser.js";
+import { PartitionValueContext } from "./FlinkSqlParser.js";
 import { LoadStatementContext } from "./FlinkSqlParser.js";
 import { UnloadStatementContext } from "./FlinkSqlParser.js";
 import { SetStatementContext } from "./FlinkSqlParser.js";
@@ -30,6 +40,12 @@ import { DtFilePathContext } from "./FlinkSqlParser.js";
 import { CreateTableContext } from "./FlinkSqlParser.js";
 import { SimpleCreateTableContext } from "./FlinkSqlParser.js";
 import { CreateTableAsSelectContext } from "./FlinkSqlParser.js";
+import { TableSchemaContext } from "./FlinkSqlParser.js";
+import { TableSchemaItemContext } from "./FlinkSqlParser.js";
+import { DistributionClauseContext } from "./FlinkSqlParser.js";
+import { DistributionContext } from "./FlinkSqlParser.js";
+import { BucketCountContext } from "./FlinkSqlParser.js";
+import { PartitionedByClauseContext } from "./FlinkSqlParser.js";
 import { ColumnOptionDefinitionContext } from "./FlinkSqlParser.js";
 import { PhysicalColumnDefinitionContext } from "./FlinkSqlParser.js";
 import { ColumnNameCreateContext } from "./FlinkSqlParser.js";
@@ -45,6 +61,8 @@ import { LengthTwoStringDimensionContext } from "./FlinkSqlParser.js";
 import { LengthOneTypeDimensionContext } from "./FlinkSqlParser.js";
 import { MapTypeDimensionContext } from "./FlinkSqlParser.js";
 import { RowTypeDimensionContext } from "./FlinkSqlParser.js";
+import { RowTypeFieldContext } from "./FlinkSqlParser.js";
+import { NullableColumnTypeContext } from "./FlinkSqlParser.js";
 import { ColumnConstraintContext } from "./FlinkSqlParser.js";
 import { MetadataColumnDefinitionContext } from "./FlinkSqlParser.js";
 import { ComputedColumnDefinitionContext } from "./FlinkSqlParser.js";
@@ -62,7 +80,14 @@ import { CreateDatabaseContext } from "./FlinkSqlParser.js";
 import { CreateViewContext } from "./FlinkSqlParser.js";
 import { CreateFunctionContext } from "./FlinkSqlParser.js";
 import { UsingClauseContext } from "./FlinkSqlParser.js";
+import { CreateMaterializedTableContext } from "./FlinkSqlParser.js";
+import { FreshnessClauseContext } from "./FlinkSqlParser.js";
+import { RefreshModeClauseContext } from "./FlinkSqlParser.js";
+import { CreateModelContext } from "./FlinkSqlParser.js";
+import { ModelColumnsContext } from "./FlinkSqlParser.js";
 import { AlterTableContext } from "./FlinkSqlParser.js";
+import { AlterTableColumnContext } from "./FlinkSqlParser.js";
+import { AlterDistributionContext } from "./FlinkSqlParser.js";
 import { RenameDefinitionContext } from "./FlinkSqlParser.js";
 import { SetKeyValueDefinitionContext } from "./FlinkSqlParser.js";
 import { AddConstraintContext } from "./FlinkSqlParser.js";
@@ -70,14 +95,22 @@ import { DropConstraintContext } from "./FlinkSqlParser.js";
 import { AddUniqueContext } from "./FlinkSqlParser.js";
 import { AlterViewContext } from "./FlinkSqlParser.js";
 import { AlterDatabaseContext } from "./FlinkSqlParser.js";
+import { AlterCatalogContext } from "./FlinkSqlParser.js";
 import { AlterFunctionContext } from "./FlinkSqlParser.js";
+import { AlterMaterializedTableContext } from "./FlinkSqlParser.js";
+import { AlterModelContext } from "./FlinkSqlParser.js";
 import { DropCatalogContext } from "./FlinkSqlParser.js";
 import { DropTableContext } from "./FlinkSqlParser.js";
 import { DropDatabaseContext } from "./FlinkSqlParser.js";
 import { DropViewContext } from "./FlinkSqlParser.js";
 import { DropFunctionContext } from "./FlinkSqlParser.js";
+import { DropMaterializedTableContext } from "./FlinkSqlParser.js";
+import { DropModelContext } from "./FlinkSqlParser.js";
+import { TruncateTableContext } from "./FlinkSqlParser.js";
 import { InsertStatementContext } from "./FlinkSqlParser.js";
 import { InsertSimpleStatementContext } from "./FlinkSqlParser.js";
+import { InsertExtendedColumnsContext } from "./FlinkSqlParser.js";
+import { InsertExtendedColumnContext } from "./FlinkSqlParser.js";
 import { ValuesDefinitionContext } from "./FlinkSqlParser.js";
 import { ValuesRowDefinitionContext } from "./FlinkSqlParser.js";
 import { ValueDefinitionContext } from "./FlinkSqlParser.js";
@@ -103,6 +136,15 @@ import { TableExpressionContext } from "./FlinkSqlParser.js";
 import { TableReferenceContext } from "./FlinkSqlParser.js";
 import { TablePrimaryContext } from "./FlinkSqlParser.js";
 import { AtomFunctionTableContext } from "./FlinkSqlParser.js";
+import { TableFunctionCallContext } from "./FlinkSqlParser.js";
+import { TableFunctionArgumentContext } from "./FlinkSqlParser.js";
+import { ModelInferenceContext } from "./FlinkSqlParser.js";
+import { ModelNamedArgumentContext } from "./FlinkSqlParser.js";
+import { VectorSearchContext } from "./FlinkSqlParser.js";
+import { VectorNamedArgumentContext } from "./FlinkSqlParser.js";
+import { TvfConfigContext } from "./FlinkSqlParser.js";
+import { TableArgumentContext } from "./FlinkSqlParser.js";
+import { DescriptorArgumentContext } from "./FlinkSqlParser.js";
 import { AtomExpressionTableContext } from "./FlinkSqlParser.js";
 import { SystemTimePeriodContext } from "./FlinkSqlParser.js";
 import { InlineDataValueClauseContext } from "./FlinkSqlParser.js";
@@ -126,6 +168,7 @@ import { MatchRecognizeClauseContext } from "./FlinkSqlParser.js";
 import { OrderByClauseContext } from "./FlinkSqlParser.js";
 import { OrderItemDefinitionContext } from "./FlinkSqlParser.js";
 import { LimitClauseContext } from "./FlinkSqlParser.js";
+import { FetchClauseContext } from "./FlinkSqlParser.js";
 import { PartitionByClauseContext } from "./FlinkSqlParser.js";
 import { QuantifiersContext } from "./FlinkSqlParser.js";
 import { MeasuresClauseContext } from "./FlinkSqlParser.js";
@@ -153,6 +196,10 @@ import { ComparisonContext } from "./FlinkSqlParser.js";
 import { ArithmeticBinaryContext } from "./FlinkSqlParser.js";
 import { ArithmeticUnaryContext } from "./FlinkSqlParser.js";
 import { FunctionCallExpressionContext } from "./FlinkSqlParser.js";
+import { NullTreatmentContext } from "./FlinkSqlParser.js";
+import { CastTargetContext } from "./FlinkSqlParser.js";
+import { IntervalQualifierContext } from "./FlinkSqlParser.js";
+import { IntervalSecondContext } from "./FlinkSqlParser.js";
 import { DereferenceContext } from "./FlinkSqlParser.js";
 import { SimpleCaseContext } from "./FlinkSqlParser.js";
 import { ColumnReferenceContext } from "./FlinkSqlParser.js";
@@ -164,10 +211,13 @@ import { CastContext } from "./FlinkSqlParser.js";
 import { ConstantDefaultContext } from "./FlinkSqlParser.js";
 import { ParenthesizedExpressionContext } from "./FlinkSqlParser.js";
 import { ExtractContext } from "./FlinkSqlParser.js";
+import { ArrayConstructorContext } from "./FlinkSqlParser.js";
 import { FunctionCallContext } from "./FlinkSqlParser.js";
 import { SearchedCaseContext } from "./FlinkSqlParser.js";
 import { PositionContext } from "./FlinkSqlParser.js";
+import { MapConstructorExpressionContext } from "./FlinkSqlParser.js";
 import { FirstContext } from "./FlinkSqlParser.js";
+import { MapConstructorContext } from "./FlinkSqlParser.js";
 import { FunctionNameCreateContext } from "./FlinkSqlParser.js";
 import { FunctionNameContext } from "./FlinkSqlParser.js";
 import { FunctionNameAndParamsContext } from "./FlinkSqlParser.js";
@@ -205,12 +255,16 @@ import { TablePathCreateContext } from "./FlinkSqlParser.js";
 import { TablePathContext } from "./FlinkSqlParser.js";
 import { ViewPathContext } from "./FlinkSqlParser.js";
 import { ViewPathCreateContext } from "./FlinkSqlParser.js";
+import { ModelPathContext } from "./FlinkSqlParser.js";
 import { UidContext } from "./FlinkSqlParser.js";
 import { UidAllowEmptyContext } from "./FlinkSqlParser.js";
 import { WithOptionContext } from "./FlinkSqlParser.js";
 import { IfNotExistsContext } from "./FlinkSqlParser.js";
 import { IfExistsContext } from "./FlinkSqlParser.js";
 import { TablePropertyListContext } from "./FlinkSqlParser.js";
+import { SqlPropertyListContext } from "./FlinkSqlParser.js";
+import { SqlPropertyContext } from "./FlinkSqlParser.js";
+import { SqlPropertyKeysContext } from "./FlinkSqlParser.js";
 import { TablePropertyContext } from "./FlinkSqlParser.js";
 import { TablePropertyKeyContext } from "./FlinkSqlParser.js";
 import { TablePropertyValueContext } from "./FlinkSqlParser.js";
@@ -315,6 +369,66 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitShowStatement?: (ctx: ShowStatementContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.showDatabaseScope`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitShowDatabaseScope?: (ctx: ShowDatabaseScopeContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.showLike`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitShowLike?: (ctx: ShowLikeContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.showLikeWithIlike`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitShowLikeWithIlike?: (ctx: ShowLikeWithIlikeContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.planStatement`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitPlanStatement?: (ctx: PlanStatementContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.jobStatement`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitJobStatement?: (ctx: JobStatementContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.callStatement`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitCallStatement?: (ctx: CallStatementContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.analyzeStatement`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitAnalyzeStatement?: (ctx: AnalyzeStatementContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.partitionSpec`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitPartitionSpec?: (ctx: PartitionSpecContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.partitionField`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitPartitionField?: (ctx: PartitionFieldContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.partitionValue`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitPartitionValue?: (ctx: PartitionValueContext) => Result;
+    /**
      * Visit a parse tree produced by `FlinkSqlParser.loadStatement`.
      * @param ctx the parse tree
      * @return the visitor result
@@ -374,6 +488,42 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      * @return the visitor result
      */
     visitCreateTableAsSelect?: (ctx: CreateTableAsSelectContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.tableSchema`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTableSchema?: (ctx: TableSchemaContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.tableSchemaItem`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTableSchemaItem?: (ctx: TableSchemaItemContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.distributionClause`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitDistributionClause?: (ctx: DistributionClauseContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.distribution`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitDistribution?: (ctx: DistributionContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.bucketCount`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitBucketCount?: (ctx: BucketCountContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.partitionedByClause`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitPartitionedByClause?: (ctx: PartitionedByClauseContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.columnOptionDefinition`.
      * @param ctx the parse tree
@@ -464,6 +614,18 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      * @return the visitor result
      */
     visitRowTypeDimension?: (ctx: RowTypeDimensionContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.rowTypeField`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitRowTypeField?: (ctx: RowTypeFieldContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.nullableColumnType`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitNullableColumnType?: (ctx: NullableColumnTypeContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.columnConstraint`.
      * @param ctx the parse tree
@@ -569,11 +731,53 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitUsingClause?: (ctx: UsingClauseContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.createMaterializedTable`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitCreateMaterializedTable?: (ctx: CreateMaterializedTableContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.freshnessClause`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitFreshnessClause?: (ctx: FreshnessClauseContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.refreshModeClause`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitRefreshModeClause?: (ctx: RefreshModeClauseContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.createModel`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitCreateModel?: (ctx: CreateModelContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.modelColumns`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitModelColumns?: (ctx: ModelColumnsContext) => Result;
+    /**
      * Visit a parse tree produced by `FlinkSqlParser.alterTable`.
      * @param ctx the parse tree
      * @return the visitor result
      */
     visitAlterTable?: (ctx: AlterTableContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.alterTableColumn`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitAlterTableColumn?: (ctx: AlterTableColumnContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.alterDistribution`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitAlterDistribution?: (ctx: AlterDistributionContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.renameDefinition`.
      * @param ctx the parse tree
@@ -617,11 +821,29 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitAlterDatabase?: (ctx: AlterDatabaseContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.alterCatalog`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitAlterCatalog?: (ctx: AlterCatalogContext) => Result;
+    /**
      * Visit a parse tree produced by `FlinkSqlParser.alterFunction`.
      * @param ctx the parse tree
      * @return the visitor result
      */
     visitAlterFunction?: (ctx: AlterFunctionContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.alterMaterializedTable`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitAlterMaterializedTable?: (ctx: AlterMaterializedTableContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.alterModel`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitAlterModel?: (ctx: AlterModelContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.dropCatalog`.
      * @param ctx the parse tree
@@ -653,6 +875,24 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitDropFunction?: (ctx: DropFunctionContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.dropMaterializedTable`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitDropMaterializedTable?: (ctx: DropMaterializedTableContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.dropModel`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitDropModel?: (ctx: DropModelContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.truncateTable`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTruncateTable?: (ctx: TruncateTableContext) => Result;
+    /**
      * Visit a parse tree produced by `FlinkSqlParser.insertStatement`.
      * @param ctx the parse tree
      * @return the visitor result
@@ -664,6 +904,18 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      * @return the visitor result
      */
     visitInsertSimpleStatement?: (ctx: InsertSimpleStatementContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.insertExtendedColumns`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitInsertExtendedColumns?: (ctx: InsertExtendedColumnsContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.insertExtendedColumn`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitInsertExtendedColumn?: (ctx: InsertExtendedColumnContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.valuesDefinition`.
      * @param ctx the parse tree
@@ -815,6 +1067,60 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitAtomFunctionTable?: (ctx: AtomFunctionTableContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.tableFunctionCall`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTableFunctionCall?: (ctx: TableFunctionCallContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.tableFunctionArgument`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTableFunctionArgument?: (ctx: TableFunctionArgumentContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.modelInference`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitModelInference?: (ctx: ModelInferenceContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.modelNamedArgument`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitModelNamedArgument?: (ctx: ModelNamedArgumentContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.vectorSearch`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitVectorSearch?: (ctx: VectorSearchContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.vectorNamedArgument`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitVectorNamedArgument?: (ctx: VectorNamedArgumentContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.tvfConfig`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTvfConfig?: (ctx: TvfConfigContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.tableArgument`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitTableArgument?: (ctx: TableArgumentContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.descriptorArgument`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitDescriptorArgument?: (ctx: DescriptorArgumentContext) => Result;
+    /**
      * Visit a parse tree produced by `FlinkSqlParser.atomExpressionTable`.
      * @param ctx the parse tree
      * @return the visitor result
@@ -952,6 +1258,12 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      * @return the visitor result
      */
     visitLimitClause?: (ctx: LimitClauseContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.fetchClause`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitFetchClause?: (ctx: FetchClauseContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.partitionByClause`.
      * @param ctx the parse tree
@@ -1124,6 +1436,30 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitFunctionCallExpression?: (ctx: FunctionCallExpressionContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.nullTreatment`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitNullTreatment?: (ctx: NullTreatmentContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.castTarget`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitCastTarget?: (ctx: CastTargetContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.intervalQualifier`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitIntervalQualifier?: (ctx: IntervalQualifierContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.intervalSecond`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitIntervalSecond?: (ctx: IntervalSecondContext) => Result;
+    /**
      * Visit a parse tree produced by the `dereference`
      * labeled alternative in `FlinkSqlParser.primaryExpression`.
      * @param ctx the parse tree
@@ -1201,6 +1537,13 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitExtract?: (ctx: ExtractContext) => Result;
     /**
+     * Visit a parse tree produced by the `arrayConstructor`
+     * labeled alternative in `FlinkSqlParser.primaryExpression`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitArrayConstructor?: (ctx: ArrayConstructorContext) => Result;
+    /**
      * Visit a parse tree produced by the `functionCall`
      * labeled alternative in `FlinkSqlParser.primaryExpression`.
      * @param ctx the parse tree
@@ -1222,12 +1565,25 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitPosition?: (ctx: PositionContext) => Result;
     /**
+     * Visit a parse tree produced by the `mapConstructorExpression`
+     * labeled alternative in `FlinkSqlParser.primaryExpression`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitMapConstructorExpression?: (ctx: MapConstructorExpressionContext) => Result;
+    /**
      * Visit a parse tree produced by the `first`
      * labeled alternative in `FlinkSqlParser.primaryExpression`.
      * @param ctx the parse tree
      * @return the visitor result
      */
     visitFirst?: (ctx: FirstContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.mapConstructor`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitMapConstructor?: (ctx: MapConstructorContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.functionNameCreate`.
      * @param ctx the parse tree
@@ -1456,6 +1812,12 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      */
     visitViewPathCreate?: (ctx: ViewPathCreateContext) => Result;
     /**
+     * Visit a parse tree produced by `FlinkSqlParser.modelPath`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitModelPath?: (ctx: ModelPathContext) => Result;
+    /**
      * Visit a parse tree produced by `FlinkSqlParser.uid`.
      * @param ctx the parse tree
      * @return the visitor result
@@ -1491,6 +1853,24 @@ export class FlinkSqlParserVisitor<Result> extends AbstractParseTreeVisitor<Resu
      * @return the visitor result
      */
     visitTablePropertyList?: (ctx: TablePropertyListContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.sqlPropertyList`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitSqlPropertyList?: (ctx: SqlPropertyListContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.sqlProperty`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitSqlProperty?: (ctx: SqlPropertyContext) => Result;
+    /**
+     * Visit a parse tree produced by `FlinkSqlParser.sqlPropertyKeys`.
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    visitSqlPropertyKeys?: (ctx: SqlPropertyKeysContext) => Result;
     /**
      * Visit a parse tree produced by `FlinkSqlParser.tableProperty`.
      * @param ctx the parse tree
