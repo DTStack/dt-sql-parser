@@ -20,6 +20,16 @@ import { ExplainDetailContext } from "./FlinkSqlParser.js";
 import { UseStatementContext } from "./FlinkSqlParser.js";
 import { UseModuleStatementContext } from "./FlinkSqlParser.js";
 import { ShowStatementContext } from "./FlinkSqlParser.js";
+import { ShowDatabaseScopeContext } from "./FlinkSqlParser.js";
+import { ShowLikeContext } from "./FlinkSqlParser.js";
+import { ShowLikeWithIlikeContext } from "./FlinkSqlParser.js";
+import { PlanStatementContext } from "./FlinkSqlParser.js";
+import { JobStatementContext } from "./FlinkSqlParser.js";
+import { CallStatementContext } from "./FlinkSqlParser.js";
+import { AnalyzeStatementContext } from "./FlinkSqlParser.js";
+import { PartitionSpecContext } from "./FlinkSqlParser.js";
+import { PartitionFieldContext } from "./FlinkSqlParser.js";
+import { PartitionValueContext } from "./FlinkSqlParser.js";
 import { LoadStatementContext } from "./FlinkSqlParser.js";
 import { UnloadStatementContext } from "./FlinkSqlParser.js";
 import { SetStatementContext } from "./FlinkSqlParser.js";
@@ -30,6 +40,12 @@ import { DtFilePathContext } from "./FlinkSqlParser.js";
 import { CreateTableContext } from "./FlinkSqlParser.js";
 import { SimpleCreateTableContext } from "./FlinkSqlParser.js";
 import { CreateTableAsSelectContext } from "./FlinkSqlParser.js";
+import { TableSchemaContext } from "./FlinkSqlParser.js";
+import { TableSchemaItemContext } from "./FlinkSqlParser.js";
+import { DistributionClauseContext } from "./FlinkSqlParser.js";
+import { DistributionContext } from "./FlinkSqlParser.js";
+import { BucketCountContext } from "./FlinkSqlParser.js";
+import { PartitionedByClauseContext } from "./FlinkSqlParser.js";
 import { ColumnOptionDefinitionContext } from "./FlinkSqlParser.js";
 import { PhysicalColumnDefinitionContext } from "./FlinkSqlParser.js";
 import { ColumnNameCreateContext } from "./FlinkSqlParser.js";
@@ -45,6 +61,8 @@ import { LengthTwoStringDimensionContext } from "./FlinkSqlParser.js";
 import { LengthOneTypeDimensionContext } from "./FlinkSqlParser.js";
 import { MapTypeDimensionContext } from "./FlinkSqlParser.js";
 import { RowTypeDimensionContext } from "./FlinkSqlParser.js";
+import { RowTypeFieldContext } from "./FlinkSqlParser.js";
+import { NullableColumnTypeContext } from "./FlinkSqlParser.js";
 import { ColumnConstraintContext } from "./FlinkSqlParser.js";
 import { MetadataColumnDefinitionContext } from "./FlinkSqlParser.js";
 import { ComputedColumnDefinitionContext } from "./FlinkSqlParser.js";
@@ -62,7 +80,14 @@ import { CreateDatabaseContext } from "./FlinkSqlParser.js";
 import { CreateViewContext } from "./FlinkSqlParser.js";
 import { CreateFunctionContext } from "./FlinkSqlParser.js";
 import { UsingClauseContext } from "./FlinkSqlParser.js";
+import { CreateMaterializedTableContext } from "./FlinkSqlParser.js";
+import { FreshnessClauseContext } from "./FlinkSqlParser.js";
+import { RefreshModeClauseContext } from "./FlinkSqlParser.js";
+import { CreateModelContext } from "./FlinkSqlParser.js";
+import { ModelColumnsContext } from "./FlinkSqlParser.js";
 import { AlterTableContext } from "./FlinkSqlParser.js";
+import { AlterTableColumnContext } from "./FlinkSqlParser.js";
+import { AlterDistributionContext } from "./FlinkSqlParser.js";
 import { RenameDefinitionContext } from "./FlinkSqlParser.js";
 import { SetKeyValueDefinitionContext } from "./FlinkSqlParser.js";
 import { AddConstraintContext } from "./FlinkSqlParser.js";
@@ -70,14 +95,22 @@ import { DropConstraintContext } from "./FlinkSqlParser.js";
 import { AddUniqueContext } from "./FlinkSqlParser.js";
 import { AlterViewContext } from "./FlinkSqlParser.js";
 import { AlterDatabaseContext } from "./FlinkSqlParser.js";
+import { AlterCatalogContext } from "./FlinkSqlParser.js";
 import { AlterFunctionContext } from "./FlinkSqlParser.js";
+import { AlterMaterializedTableContext } from "./FlinkSqlParser.js";
+import { AlterModelContext } from "./FlinkSqlParser.js";
 import { DropCatalogContext } from "./FlinkSqlParser.js";
 import { DropTableContext } from "./FlinkSqlParser.js";
 import { DropDatabaseContext } from "./FlinkSqlParser.js";
 import { DropViewContext } from "./FlinkSqlParser.js";
 import { DropFunctionContext } from "./FlinkSqlParser.js";
+import { DropMaterializedTableContext } from "./FlinkSqlParser.js";
+import { DropModelContext } from "./FlinkSqlParser.js";
+import { TruncateTableContext } from "./FlinkSqlParser.js";
 import { InsertStatementContext } from "./FlinkSqlParser.js";
 import { InsertSimpleStatementContext } from "./FlinkSqlParser.js";
+import { InsertExtendedColumnsContext } from "./FlinkSqlParser.js";
+import { InsertExtendedColumnContext } from "./FlinkSqlParser.js";
 import { ValuesDefinitionContext } from "./FlinkSqlParser.js";
 import { ValuesRowDefinitionContext } from "./FlinkSqlParser.js";
 import { ValueDefinitionContext } from "./FlinkSqlParser.js";
@@ -103,6 +136,15 @@ import { TableExpressionContext } from "./FlinkSqlParser.js";
 import { TableReferenceContext } from "./FlinkSqlParser.js";
 import { TablePrimaryContext } from "./FlinkSqlParser.js";
 import { AtomFunctionTableContext } from "./FlinkSqlParser.js";
+import { TableFunctionCallContext } from "./FlinkSqlParser.js";
+import { TableFunctionArgumentContext } from "./FlinkSqlParser.js";
+import { ModelInferenceContext } from "./FlinkSqlParser.js";
+import { ModelNamedArgumentContext } from "./FlinkSqlParser.js";
+import { VectorSearchContext } from "./FlinkSqlParser.js";
+import { VectorNamedArgumentContext } from "./FlinkSqlParser.js";
+import { TvfConfigContext } from "./FlinkSqlParser.js";
+import { TableArgumentContext } from "./FlinkSqlParser.js";
+import { DescriptorArgumentContext } from "./FlinkSqlParser.js";
 import { AtomExpressionTableContext } from "./FlinkSqlParser.js";
 import { SystemTimePeriodContext } from "./FlinkSqlParser.js";
 import { InlineDataValueClauseContext } from "./FlinkSqlParser.js";
@@ -126,6 +168,7 @@ import { MatchRecognizeClauseContext } from "./FlinkSqlParser.js";
 import { OrderByClauseContext } from "./FlinkSqlParser.js";
 import { OrderItemDefinitionContext } from "./FlinkSqlParser.js";
 import { LimitClauseContext } from "./FlinkSqlParser.js";
+import { FetchClauseContext } from "./FlinkSqlParser.js";
 import { PartitionByClauseContext } from "./FlinkSqlParser.js";
 import { QuantifiersContext } from "./FlinkSqlParser.js";
 import { MeasuresClauseContext } from "./FlinkSqlParser.js";
@@ -153,6 +196,10 @@ import { ComparisonContext } from "./FlinkSqlParser.js";
 import { ArithmeticBinaryContext } from "./FlinkSqlParser.js";
 import { ArithmeticUnaryContext } from "./FlinkSqlParser.js";
 import { FunctionCallExpressionContext } from "./FlinkSqlParser.js";
+import { NullTreatmentContext } from "./FlinkSqlParser.js";
+import { CastTargetContext } from "./FlinkSqlParser.js";
+import { IntervalQualifierContext } from "./FlinkSqlParser.js";
+import { IntervalSecondContext } from "./FlinkSqlParser.js";
 import { DereferenceContext } from "./FlinkSqlParser.js";
 import { SimpleCaseContext } from "./FlinkSqlParser.js";
 import { ColumnReferenceContext } from "./FlinkSqlParser.js";
@@ -164,10 +211,13 @@ import { CastContext } from "./FlinkSqlParser.js";
 import { ConstantDefaultContext } from "./FlinkSqlParser.js";
 import { ParenthesizedExpressionContext } from "./FlinkSqlParser.js";
 import { ExtractContext } from "./FlinkSqlParser.js";
+import { ArrayConstructorContext } from "./FlinkSqlParser.js";
 import { FunctionCallContext } from "./FlinkSqlParser.js";
 import { SearchedCaseContext } from "./FlinkSqlParser.js";
 import { PositionContext } from "./FlinkSqlParser.js";
+import { MapConstructorExpressionContext } from "./FlinkSqlParser.js";
 import { FirstContext } from "./FlinkSqlParser.js";
+import { MapConstructorContext } from "./FlinkSqlParser.js";
 import { FunctionNameCreateContext } from "./FlinkSqlParser.js";
 import { FunctionNameContext } from "./FlinkSqlParser.js";
 import { FunctionNameAndParamsContext } from "./FlinkSqlParser.js";
@@ -205,12 +255,16 @@ import { TablePathCreateContext } from "./FlinkSqlParser.js";
 import { TablePathContext } from "./FlinkSqlParser.js";
 import { ViewPathContext } from "./FlinkSqlParser.js";
 import { ViewPathCreateContext } from "./FlinkSqlParser.js";
+import { ModelPathContext } from "./FlinkSqlParser.js";
 import { UidContext } from "./FlinkSqlParser.js";
 import { UidAllowEmptyContext } from "./FlinkSqlParser.js";
 import { WithOptionContext } from "./FlinkSqlParser.js";
 import { IfNotExistsContext } from "./FlinkSqlParser.js";
 import { IfExistsContext } from "./FlinkSqlParser.js";
 import { TablePropertyListContext } from "./FlinkSqlParser.js";
+import { SqlPropertyListContext } from "./FlinkSqlParser.js";
+import { SqlPropertyContext } from "./FlinkSqlParser.js";
+import { SqlPropertyKeysContext } from "./FlinkSqlParser.js";
 import { TablePropertyContext } from "./FlinkSqlParser.js";
 import { TablePropertyKeyContext } from "./FlinkSqlParser.js";
 import { TablePropertyValueContext } from "./FlinkSqlParser.js";
@@ -360,6 +414,106 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitShowStatement?: (ctx: ShowStatementContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.showDatabaseScope`.
+     * @param ctx the parse tree
+     */
+    enterShowDatabaseScope?: (ctx: ShowDatabaseScopeContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.showDatabaseScope`.
+     * @param ctx the parse tree
+     */
+    exitShowDatabaseScope?: (ctx: ShowDatabaseScopeContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.showLike`.
+     * @param ctx the parse tree
+     */
+    enterShowLike?: (ctx: ShowLikeContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.showLike`.
+     * @param ctx the parse tree
+     */
+    exitShowLike?: (ctx: ShowLikeContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.showLikeWithIlike`.
+     * @param ctx the parse tree
+     */
+    enterShowLikeWithIlike?: (ctx: ShowLikeWithIlikeContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.showLikeWithIlike`.
+     * @param ctx the parse tree
+     */
+    exitShowLikeWithIlike?: (ctx: ShowLikeWithIlikeContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.planStatement`.
+     * @param ctx the parse tree
+     */
+    enterPlanStatement?: (ctx: PlanStatementContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.planStatement`.
+     * @param ctx the parse tree
+     */
+    exitPlanStatement?: (ctx: PlanStatementContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.jobStatement`.
+     * @param ctx the parse tree
+     */
+    enterJobStatement?: (ctx: JobStatementContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.jobStatement`.
+     * @param ctx the parse tree
+     */
+    exitJobStatement?: (ctx: JobStatementContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.callStatement`.
+     * @param ctx the parse tree
+     */
+    enterCallStatement?: (ctx: CallStatementContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.callStatement`.
+     * @param ctx the parse tree
+     */
+    exitCallStatement?: (ctx: CallStatementContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.analyzeStatement`.
+     * @param ctx the parse tree
+     */
+    enterAnalyzeStatement?: (ctx: AnalyzeStatementContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.analyzeStatement`.
+     * @param ctx the parse tree
+     */
+    exitAnalyzeStatement?: (ctx: AnalyzeStatementContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.partitionSpec`.
+     * @param ctx the parse tree
+     */
+    enterPartitionSpec?: (ctx: PartitionSpecContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.partitionSpec`.
+     * @param ctx the parse tree
+     */
+    exitPartitionSpec?: (ctx: PartitionSpecContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.partitionField`.
+     * @param ctx the parse tree
+     */
+    enterPartitionField?: (ctx: PartitionFieldContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.partitionField`.
+     * @param ctx the parse tree
+     */
+    exitPartitionField?: (ctx: PartitionFieldContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.partitionValue`.
+     * @param ctx the parse tree
+     */
+    enterPartitionValue?: (ctx: PartitionValueContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.partitionValue`.
+     * @param ctx the parse tree
+     */
+    exitPartitionValue?: (ctx: PartitionValueContext) => void;
+    /**
      * Enter a parse tree produced by `FlinkSqlParser.loadStatement`.
      * @param ctx the parse tree
      */
@@ -459,6 +613,66 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitCreateTableAsSelect?: (ctx: CreateTableAsSelectContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.tableSchema`.
+     * @param ctx the parse tree
+     */
+    enterTableSchema?: (ctx: TableSchemaContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.tableSchema`.
+     * @param ctx the parse tree
+     */
+    exitTableSchema?: (ctx: TableSchemaContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.tableSchemaItem`.
+     * @param ctx the parse tree
+     */
+    enterTableSchemaItem?: (ctx: TableSchemaItemContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.tableSchemaItem`.
+     * @param ctx the parse tree
+     */
+    exitTableSchemaItem?: (ctx: TableSchemaItemContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.distributionClause`.
+     * @param ctx the parse tree
+     */
+    enterDistributionClause?: (ctx: DistributionClauseContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.distributionClause`.
+     * @param ctx the parse tree
+     */
+    exitDistributionClause?: (ctx: DistributionClauseContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.distribution`.
+     * @param ctx the parse tree
+     */
+    enterDistribution?: (ctx: DistributionContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.distribution`.
+     * @param ctx the parse tree
+     */
+    exitDistribution?: (ctx: DistributionContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.bucketCount`.
+     * @param ctx the parse tree
+     */
+    enterBucketCount?: (ctx: BucketCountContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.bucketCount`.
+     * @param ctx the parse tree
+     */
+    exitBucketCount?: (ctx: BucketCountContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.partitionedByClause`.
+     * @param ctx the parse tree
+     */
+    enterPartitionedByClause?: (ctx: PartitionedByClauseContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.partitionedByClause`.
+     * @param ctx the parse tree
+     */
+    exitPartitionedByClause?: (ctx: PartitionedByClauseContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.columnOptionDefinition`.
      * @param ctx the parse tree
@@ -609,6 +823,26 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitRowTypeDimension?: (ctx: RowTypeDimensionContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.rowTypeField`.
+     * @param ctx the parse tree
+     */
+    enterRowTypeField?: (ctx: RowTypeFieldContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.rowTypeField`.
+     * @param ctx the parse tree
+     */
+    exitRowTypeField?: (ctx: RowTypeFieldContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.nullableColumnType`.
+     * @param ctx the parse tree
+     */
+    enterNullableColumnType?: (ctx: NullableColumnTypeContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.nullableColumnType`.
+     * @param ctx the parse tree
+     */
+    exitNullableColumnType?: (ctx: NullableColumnTypeContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.columnConstraint`.
      * @param ctx the parse tree
@@ -784,6 +1018,56 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitUsingClause?: (ctx: UsingClauseContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.createMaterializedTable`.
+     * @param ctx the parse tree
+     */
+    enterCreateMaterializedTable?: (ctx: CreateMaterializedTableContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.createMaterializedTable`.
+     * @param ctx the parse tree
+     */
+    exitCreateMaterializedTable?: (ctx: CreateMaterializedTableContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.freshnessClause`.
+     * @param ctx the parse tree
+     */
+    enterFreshnessClause?: (ctx: FreshnessClauseContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.freshnessClause`.
+     * @param ctx the parse tree
+     */
+    exitFreshnessClause?: (ctx: FreshnessClauseContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.refreshModeClause`.
+     * @param ctx the parse tree
+     */
+    enterRefreshModeClause?: (ctx: RefreshModeClauseContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.refreshModeClause`.
+     * @param ctx the parse tree
+     */
+    exitRefreshModeClause?: (ctx: RefreshModeClauseContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.createModel`.
+     * @param ctx the parse tree
+     */
+    enterCreateModel?: (ctx: CreateModelContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.createModel`.
+     * @param ctx the parse tree
+     */
+    exitCreateModel?: (ctx: CreateModelContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.modelColumns`.
+     * @param ctx the parse tree
+     */
+    enterModelColumns?: (ctx: ModelColumnsContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.modelColumns`.
+     * @param ctx the parse tree
+     */
+    exitModelColumns?: (ctx: ModelColumnsContext) => void;
+    /**
      * Enter a parse tree produced by `FlinkSqlParser.alterTable`.
      * @param ctx the parse tree
      */
@@ -793,6 +1077,26 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitAlterTable?: (ctx: AlterTableContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.alterTableColumn`.
+     * @param ctx the parse tree
+     */
+    enterAlterTableColumn?: (ctx: AlterTableColumnContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.alterTableColumn`.
+     * @param ctx the parse tree
+     */
+    exitAlterTableColumn?: (ctx: AlterTableColumnContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.alterDistribution`.
+     * @param ctx the parse tree
+     */
+    enterAlterDistribution?: (ctx: AlterDistributionContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.alterDistribution`.
+     * @param ctx the parse tree
+     */
+    exitAlterDistribution?: (ctx: AlterDistributionContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.renameDefinition`.
      * @param ctx the parse tree
@@ -864,6 +1168,16 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitAlterDatabase?: (ctx: AlterDatabaseContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.alterCatalog`.
+     * @param ctx the parse tree
+     */
+    enterAlterCatalog?: (ctx: AlterCatalogContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.alterCatalog`.
+     * @param ctx the parse tree
+     */
+    exitAlterCatalog?: (ctx: AlterCatalogContext) => void;
+    /**
      * Enter a parse tree produced by `FlinkSqlParser.alterFunction`.
      * @param ctx the parse tree
      */
@@ -873,6 +1187,26 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitAlterFunction?: (ctx: AlterFunctionContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.alterMaterializedTable`.
+     * @param ctx the parse tree
+     */
+    enterAlterMaterializedTable?: (ctx: AlterMaterializedTableContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.alterMaterializedTable`.
+     * @param ctx the parse tree
+     */
+    exitAlterMaterializedTable?: (ctx: AlterMaterializedTableContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.alterModel`.
+     * @param ctx the parse tree
+     */
+    enterAlterModel?: (ctx: AlterModelContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.alterModel`.
+     * @param ctx the parse tree
+     */
+    exitAlterModel?: (ctx: AlterModelContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.dropCatalog`.
      * @param ctx the parse tree
@@ -924,6 +1258,36 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitDropFunction?: (ctx: DropFunctionContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.dropMaterializedTable`.
+     * @param ctx the parse tree
+     */
+    enterDropMaterializedTable?: (ctx: DropMaterializedTableContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.dropMaterializedTable`.
+     * @param ctx the parse tree
+     */
+    exitDropMaterializedTable?: (ctx: DropMaterializedTableContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.dropModel`.
+     * @param ctx the parse tree
+     */
+    enterDropModel?: (ctx: DropModelContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.dropModel`.
+     * @param ctx the parse tree
+     */
+    exitDropModel?: (ctx: DropModelContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.truncateTable`.
+     * @param ctx the parse tree
+     */
+    enterTruncateTable?: (ctx: TruncateTableContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.truncateTable`.
+     * @param ctx the parse tree
+     */
+    exitTruncateTable?: (ctx: TruncateTableContext) => void;
+    /**
      * Enter a parse tree produced by `FlinkSqlParser.insertStatement`.
      * @param ctx the parse tree
      */
@@ -943,6 +1307,26 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitInsertSimpleStatement?: (ctx: InsertSimpleStatementContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.insertExtendedColumns`.
+     * @param ctx the parse tree
+     */
+    enterInsertExtendedColumns?: (ctx: InsertExtendedColumnsContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.insertExtendedColumns`.
+     * @param ctx the parse tree
+     */
+    exitInsertExtendedColumns?: (ctx: InsertExtendedColumnsContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.insertExtendedColumn`.
+     * @param ctx the parse tree
+     */
+    enterInsertExtendedColumn?: (ctx: InsertExtendedColumnContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.insertExtendedColumn`.
+     * @param ctx the parse tree
+     */
+    exitInsertExtendedColumn?: (ctx: InsertExtendedColumnContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.valuesDefinition`.
      * @param ctx the parse tree
@@ -1194,6 +1578,96 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitAtomFunctionTable?: (ctx: AtomFunctionTableContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.tableFunctionCall`.
+     * @param ctx the parse tree
+     */
+    enterTableFunctionCall?: (ctx: TableFunctionCallContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.tableFunctionCall`.
+     * @param ctx the parse tree
+     */
+    exitTableFunctionCall?: (ctx: TableFunctionCallContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.tableFunctionArgument`.
+     * @param ctx the parse tree
+     */
+    enterTableFunctionArgument?: (ctx: TableFunctionArgumentContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.tableFunctionArgument`.
+     * @param ctx the parse tree
+     */
+    exitTableFunctionArgument?: (ctx: TableFunctionArgumentContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.modelInference`.
+     * @param ctx the parse tree
+     */
+    enterModelInference?: (ctx: ModelInferenceContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.modelInference`.
+     * @param ctx the parse tree
+     */
+    exitModelInference?: (ctx: ModelInferenceContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.modelNamedArgument`.
+     * @param ctx the parse tree
+     */
+    enterModelNamedArgument?: (ctx: ModelNamedArgumentContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.modelNamedArgument`.
+     * @param ctx the parse tree
+     */
+    exitModelNamedArgument?: (ctx: ModelNamedArgumentContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.vectorSearch`.
+     * @param ctx the parse tree
+     */
+    enterVectorSearch?: (ctx: VectorSearchContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.vectorSearch`.
+     * @param ctx the parse tree
+     */
+    exitVectorSearch?: (ctx: VectorSearchContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.vectorNamedArgument`.
+     * @param ctx the parse tree
+     */
+    enterVectorNamedArgument?: (ctx: VectorNamedArgumentContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.vectorNamedArgument`.
+     * @param ctx the parse tree
+     */
+    exitVectorNamedArgument?: (ctx: VectorNamedArgumentContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.tvfConfig`.
+     * @param ctx the parse tree
+     */
+    enterTvfConfig?: (ctx: TvfConfigContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.tvfConfig`.
+     * @param ctx the parse tree
+     */
+    exitTvfConfig?: (ctx: TvfConfigContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.tableArgument`.
+     * @param ctx the parse tree
+     */
+    enterTableArgument?: (ctx: TableArgumentContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.tableArgument`.
+     * @param ctx the parse tree
+     */
+    exitTableArgument?: (ctx: TableArgumentContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.descriptorArgument`.
+     * @param ctx the parse tree
+     */
+    enterDescriptorArgument?: (ctx: DescriptorArgumentContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.descriptorArgument`.
+     * @param ctx the parse tree
+     */
+    exitDescriptorArgument?: (ctx: DescriptorArgumentContext) => void;
+    /**
      * Enter a parse tree produced by `FlinkSqlParser.atomExpressionTable`.
      * @param ctx the parse tree
      */
@@ -1423,6 +1897,16 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitLimitClause?: (ctx: LimitClauseContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.fetchClause`.
+     * @param ctx the parse tree
+     */
+    enterFetchClause?: (ctx: FetchClauseContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.fetchClause`.
+     * @param ctx the parse tree
+     */
+    exitFetchClause?: (ctx: FetchClauseContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.partitionByClause`.
      * @param ctx the parse tree
@@ -1712,6 +2196,46 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitFunctionCallExpression?: (ctx: FunctionCallExpressionContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.nullTreatment`.
+     * @param ctx the parse tree
+     */
+    enterNullTreatment?: (ctx: NullTreatmentContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.nullTreatment`.
+     * @param ctx the parse tree
+     */
+    exitNullTreatment?: (ctx: NullTreatmentContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.castTarget`.
+     * @param ctx the parse tree
+     */
+    enterCastTarget?: (ctx: CastTargetContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.castTarget`.
+     * @param ctx the parse tree
+     */
+    exitCastTarget?: (ctx: CastTargetContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.intervalQualifier`.
+     * @param ctx the parse tree
+     */
+    enterIntervalQualifier?: (ctx: IntervalQualifierContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.intervalQualifier`.
+     * @param ctx the parse tree
+     */
+    exitIntervalQualifier?: (ctx: IntervalQualifierContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.intervalSecond`.
+     * @param ctx the parse tree
+     */
+    enterIntervalSecond?: (ctx: IntervalSecondContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.intervalSecond`.
+     * @param ctx the parse tree
+     */
+    exitIntervalSecond?: (ctx: IntervalSecondContext) => void;
+    /**
      * Enter a parse tree produced by the `dereference`
      * labeled alternative in `FlinkSqlParser.primaryExpression`.
      * @param ctx the parse tree
@@ -1844,6 +2368,18 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitExtract?: (ctx: ExtractContext) => void;
     /**
+     * Enter a parse tree produced by the `arrayConstructor`
+     * labeled alternative in `FlinkSqlParser.primaryExpression`.
+     * @param ctx the parse tree
+     */
+    enterArrayConstructor?: (ctx: ArrayConstructorContext) => void;
+    /**
+     * Exit a parse tree produced by the `arrayConstructor`
+     * labeled alternative in `FlinkSqlParser.primaryExpression`.
+     * @param ctx the parse tree
+     */
+    exitArrayConstructor?: (ctx: ArrayConstructorContext) => void;
+    /**
      * Enter a parse tree produced by the `functionCall`
      * labeled alternative in `FlinkSqlParser.primaryExpression`.
      * @param ctx the parse tree
@@ -1880,6 +2416,18 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitPosition?: (ctx: PositionContext) => void;
     /**
+     * Enter a parse tree produced by the `mapConstructorExpression`
+     * labeled alternative in `FlinkSqlParser.primaryExpression`.
+     * @param ctx the parse tree
+     */
+    enterMapConstructorExpression?: (ctx: MapConstructorExpressionContext) => void;
+    /**
+     * Exit a parse tree produced by the `mapConstructorExpression`
+     * labeled alternative in `FlinkSqlParser.primaryExpression`.
+     * @param ctx the parse tree
+     */
+    exitMapConstructorExpression?: (ctx: MapConstructorExpressionContext) => void;
+    /**
      * Enter a parse tree produced by the `first`
      * labeled alternative in `FlinkSqlParser.primaryExpression`.
      * @param ctx the parse tree
@@ -1891,6 +2439,16 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitFirst?: (ctx: FirstContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.mapConstructor`.
+     * @param ctx the parse tree
+     */
+    enterMapConstructor?: (ctx: MapConstructorContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.mapConstructor`.
+     * @param ctx the parse tree
+     */
+    exitMapConstructor?: (ctx: MapConstructorContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.functionNameCreate`.
      * @param ctx the parse tree
@@ -2272,6 +2830,16 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      */
     exitViewPathCreate?: (ctx: ViewPathCreateContext) => void;
     /**
+     * Enter a parse tree produced by `FlinkSqlParser.modelPath`.
+     * @param ctx the parse tree
+     */
+    enterModelPath?: (ctx: ModelPathContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.modelPath`.
+     * @param ctx the parse tree
+     */
+    exitModelPath?: (ctx: ModelPathContext) => void;
+    /**
      * Enter a parse tree produced by `FlinkSqlParser.uid`.
      * @param ctx the parse tree
      */
@@ -2331,6 +2899,36 @@ export class FlinkSqlParserListener implements ParseTreeListener {
      * @param ctx the parse tree
      */
     exitTablePropertyList?: (ctx: TablePropertyListContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.sqlPropertyList`.
+     * @param ctx the parse tree
+     */
+    enterSqlPropertyList?: (ctx: SqlPropertyListContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.sqlPropertyList`.
+     * @param ctx the parse tree
+     */
+    exitSqlPropertyList?: (ctx: SqlPropertyListContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.sqlProperty`.
+     * @param ctx the parse tree
+     */
+    enterSqlProperty?: (ctx: SqlPropertyContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.sqlProperty`.
+     * @param ctx the parse tree
+     */
+    exitSqlProperty?: (ctx: SqlPropertyContext) => void;
+    /**
+     * Enter a parse tree produced by `FlinkSqlParser.sqlPropertyKeys`.
+     * @param ctx the parse tree
+     */
+    enterSqlPropertyKeys?: (ctx: SqlPropertyKeysContext) => void;
+    /**
+     * Exit a parse tree produced by `FlinkSqlParser.sqlPropertyKeys`.
+     * @param ctx the parse tree
+     */
+    exitSqlPropertyKeys?: (ctx: SqlPropertyKeysContext) => void;
     /**
      * Enter a parse tree produced by `FlinkSqlParser.tableProperty`.
      * @param ctx the parse tree

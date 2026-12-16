@@ -35,6 +35,11 @@ describe('Flink SQL Token Suggestion', () => {
         expect(suggestion).toMatchUnorderedArray([
             'CATALOG',
             'FUNCTION',
+            'MATERIALIZED',
+            'MATERIALIZED TABLE',
+            'MODEL',
+            'OR',
+            'OR REPLACE',
             'TEMPORARY',
             'VIEW',
             'DATABASE',
@@ -60,11 +65,17 @@ describe('Flink SQL Token Suggestion', () => {
             'CREATE',
             'COLUMNS',
             'TABLES',
+            'MATERIALIZED',
+            'MATERIALIZED TABLES',
+            'MODELS',
+            'PARTITIONS',
+            'PROCEDURES',
             'CURRENT',
             'CATALOGS',
             'DATABASES',
             'VIEWS',
             'JARS',
+            'JOBS',
         ]);
     });
 
@@ -115,6 +126,12 @@ describe('Flink SQL Token Suggestion', () => {
             commentOtherLine(tokenSql, pos.lineNumber),
             pos
         )?.keywords;
-        expect(suggestion).toMatchUnorderedArray(['TABLE', 'LATERAL', 'UNNEST']);
+        expect(suggestion).toMatchUnorderedArray([
+            'TABLE',
+            'LATERAL',
+            'UNNEST',
+            'ML_PREDICT',
+            'VECTOR_SEARCH',
+        ]);
     });
 });
