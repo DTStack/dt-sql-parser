@@ -58,6 +58,17 @@ export class MySQL extends BasicSQL<MySqlLexer, ProgramContext, MySqlParser> {
         ...this.excludeKeywordRules,
     ]);
 
+    // 按 MySQL 的 uid 规则排除 DISTINCT、ALL、NOT 等不能作为限定名的关键字
+    protected override isIdentifierToken(token: Token, tablePath = false): boolean {
+        const { atn } = this._parser;
+        const uid = atn.ruleToStartState[MySqlParser.RULE_uid];
+        return (
+            uid !== null &&
+            atn.nextTokens(uid).contains(token.type) &&
+            super.isIdentifierToken(token, tablePath)
+        );
+    }
+
     protected get splitListener() {
         return new MysqlSplitListener();
     }

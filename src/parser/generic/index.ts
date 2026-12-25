@@ -62,6 +62,17 @@ export class GenericSQL extends BasicSQL<GenericSqlLexer, ProgramContext, Generi
         ...this.excludeKeywordRules,
     ]);
 
+    // SELECT t. 可能只命中 t.* 的限定名路径
+    protected override readonly qualifiedColumnRule = {
+        rule: GenericSqlParser.RULE_qualifiedName,
+        parent: GenericSqlParser.RULE_selectItem,
+    };
+
+    protected override readonly tableQualifierTokens = new Set([
+        GenericSqlLexer.KW_TRUE,
+        GenericSqlLexer.KW_FALSE,
+    ]);
+
     protected get splitListener() {
         return new GenericSplitListener();
     }

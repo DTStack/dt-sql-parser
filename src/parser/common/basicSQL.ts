@@ -21,9 +21,10 @@ import { findCaretTokenIndex } from './findCaretTokenIndex';
 import { ErrorListener, ParseError } from './parseErrorListener';
 import SemanticContextCollector from './semanticContextCollector';
 import type { SplitListener } from './splitListener';
-import { ctxToText, TextSlice, tokenToWord, WordRange } from './textAndWord';
+import { ctxToText, TextSlice, tokenToWord } from './textAndWord';
 import {
     CaretPosition,
+    EntityContextType,
     LOCALE_TYPE,
     SemanticCollectOptions,
     SuggestionOptions,
@@ -32,6 +33,29 @@ import {
 } from './types';
 
 export const SQL_SPLIT_SYMBOL_TEXT = ';';
+
+const TABLE_NAME_TYPES = new Set<SyntaxSuggestion['syntaxContextType']>([
+    EntityContextType.TABLE,
+    EntityContextType.TABLE_CREATE,
+    EntityContextType.VIEW,
+    EntityContextType.VIEW_CREATE,
+]);
+
+const QUALIFIED_NAME_TYPES = new Set<SyntaxSuggestion['syntaxContextType']>([
+    ...TABLE_NAME_TYPES,
+    EntityContextType.CATALOG,
+    EntityContextType.CATALOG_CREATE,
+    EntityContextType.DATABASE,
+    EntityContextType.DATABASE_CREATE,
+    EntityContextType.FUNCTION,
+    EntityContextType.FUNCTION_CREATE,
+    EntityContextType.PROCEDURE,
+    EntityContextType.PROCEDURE_CREATE,
+    EntityContextType.COLUMN,
+    EntityContextType.COLUMN_CREATE,
+]);
+
+const LITERAL_KEYWORDS = new Set(['KW_TRUE', 'KW_FALSE', 'KW_NULL', 'KW_NULL_LITERAL']);
 
 /**
  * Basic SQL class, every sql needs extends it.
@@ -60,6 +84,12 @@ export abstract class BasicSQL<
      * PreferredRules for antlr4-c3
      */
     protected abstract preferredRules: Set<number>;
+    protected readonly tableQualifierTokens?: ReadonlySet<number>;
+    protected readonly qualifiedColumnRule?: {
+        rule: number;
+        parent: number;
+        recoverPrefixIn?: number;
+    };
 
     /**
      * Create a antlr4 Lexer instance.
@@ -662,16 +692,90 @@ export abstract class BasicSQL<
         return parseTree;
     }
 
+    // 各方言的标识符词法规则不同，部分方言还允许反引号名称和非保留关键字
+    protected isIdentifierToken(token: Token, tablePath = false): boolean {
+        const name = this._parser.vocabulary.getSymbolicName(token.type)?.toUpperCase();
+        if (!name) return false;
+        // 只有方言已识别为表或视图路径时，数字和字面量关键字才可作为限定名
+        if (tablePath && this.tableQualifierTokens?.has(token.type)) return true;
+        return (
+            name === 'ID' ||
+            name === 'ID_LITERAL' ||
+            name.endsWith('IDENTIFIER') ||
+            token.text?.startsWith('`') ||
+            token.text?.startsWith('"') ||
+            (name.startsWith('KW_') && !LITERAL_KEYWORDS.has(name))
+        );
+    }
+
+    // 仅在方言确认的字段路径上补齐缺失的列或只有点号的范围，保留其他候选及顺序
+    private completeQualifiedColumn(
+        syntax: SyntaxSuggestion<Token>[],
+        candidates: CandidatesCollection,
+        tokens: Token[],
+        caret: number
+    ): void {
+        if (!this.qualifiedColumnRule || !candidates.tokens.has(tokens[caret].type)) return;
+        const { rule, parent, recoverPrefixIn } = this.qualifiedColumnRule;
+        const ref = candidates.rules.get(rule);
+        if (!ref || ref.ruleList[ref.ruleList.length - 1] !== parent) return;
+
+        const index = syntax.findIndex(
+            (item) => item.syntaxContextType === EntityContextType.COLUMN
+        );
+        const current = syntax[index]?.wordRanges;
+        if (current && (current.length !== 1 || current[0] !== tokens[caret])) return;
+
+        let start = ref.startTokenIndex;
+        if (start === caret) {
+            // 多条语法路径共用点号时，只回溯连续的标识符和点号
+            if (recoverPrefixIn === undefined || !ref.ruleList.includes(recoverPrefixIn)) return;
+            for (let i = caret - 1; i >= 0; i--) {
+                const token = tokens[i];
+                if (token.channel !== Token.DEFAULT_CHANNEL) continue;
+                const matches =
+                    tokens[start].text === '.' ? this.isIdentifierToken(token) : token.text === '.';
+                if (!matches) break;
+                start = i;
+            }
+            if (tokens[start].text === '.') return;
+        }
+        const wordRanges = this.getCandidateTokenRanges(candidates, start, tokens, caret);
+        if (!this.isQualifiedNameDot(wordRanges, tokens[caret])) return;
+        syntax[index < 0 ? syntax.length : index] = {
+            syntaxContextType: EntityContextType.COLUMN,
+            wordRanges,
+        };
+    }
+
+    // 点号必须是当前候选范围的末尾，且前一项是标识符
+    protected isQualifiedNameDot(
+        wordRanges: Token[],
+        caretToken: Token,
+        tablePath = false
+    ): boolean {
+        const length = wordRanges.length;
+        if (caretToken?.text !== '.' || length < 2 || wordRanges[length - 1] !== caretToken) {
+            return false;
+        }
+        return this.isIdentifierToken(wordRanges[length - 2], tablePath);
+    }
+
     /**
      * Collect candidates for the current statement and remove new-statement-only keywords
      */
     private collectSuggestionCandidates(
         parser: Parser,
         parseTree: ParserRuleContext,
-        caretTokenIndex: number
+        caretTokenIndex: number,
+        afterDot: boolean
     ): CandidatesCollection {
         const core = new CodeCompletionCore(parser);
-        core.preferredRules = this.preferredRules;
+        // 点号专用规则只用于收集语法上下文，避免影响语句起始关键字缓存和错误提示
+        core.preferredRules =
+            afterDot && this.qualifiedColumnRule
+                ? new Set([...this.preferredRules, this.qualifiedColumnRule.rule])
+                : this.preferredRules;
         const candidates = core.collectCandidates(caretTokenIndex, parseTree);
         const suggestionParseTree = this.getSuggestionParseTree(parseTree, caretTokenIndex);
 
@@ -769,32 +873,37 @@ export abstract class BasicSQL<
             parseTree = sqlParserIns.program();
         }
 
+        const caretToken = allTokens[caretTokenIndex];
+        const afterDot = caretToken?.text === '.';
         const candidates = this.collectSuggestionCandidates(
             sqlParserIns,
             parseTree,
-            caretTokenIndex
+            caretTokenIndex,
+            afterDot
         );
-        const originalSuggestions = this.processCandidates(candidates, allTokens, caretTokenIndex);
+        const { syntax, keywords } = this.processCandidates(candidates, allTokens, caretTokenIndex);
+        if (afterDot) this.completeQualifiedColumn(syntax, candidates, allTokens, caretTokenIndex);
 
-        const syntaxSuggestions: SyntaxSuggestion<WordRange>[] = originalSuggestions.syntax.map(
-            (syntaxCtx) => {
-                const wordRanges: WordRange[] = syntaxCtx.wordRanges.map((token) => {
-                    return tokenToWord(token, this._parsedInput);
-                });
-                return {
-                    syntaxContextType: syntaxCtx.syntaxContextType,
-                    wordRanges,
-                };
-            }
-        );
+        const syntaxSuggestions = syntax.map(({ syntaxContextType, wordRanges }) => ({
+            syntaxContextType,
+            wordRanges: wordRanges.map((token) => tokenToWord(token, this._parsedInput)),
+        }));
+        // 只过滤实体限定名，保留权限级别和配置项等场景的原有提示
+        const qualified =
+            afterDot &&
+            syntax.some(
+                ({ syntaxContextType: type, wordRanges }) =>
+                    QUALIFIED_NAME_TYPES.has(type) &&
+                    this.isQualifiedNameDot(wordRanges, caretToken, TABLE_NAME_TYPES.has(type))
+            );
+        if (qualified) return { syntax: syntaxSuggestions, keywords: [] };
+
         const keywordFilter = options?.keywordFilter;
-        const keywords = keywordFilter
-            ? originalSuggestions.keywords.filter((keyword) => keywordFilter(keyword))
-            : originalSuggestions.keywords;
-
         return {
             syntax: syntaxSuggestions,
-            keywords,
+            keywords: keywordFilter
+                ? keywords.filter((keyword) => keywordFilter(keyword))
+                : keywords,
         };
     }
 

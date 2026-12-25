@@ -126,9 +126,13 @@ export class ImpalaSQL extends BasicSQL<ImpalaSqlLexer, ProgramContext, ImpalaSq
                 }
                 case ImpalaSqlParser.RULE_columnNamePath: {
                     syntaxContextType = EntityContextType.COLUMN;
+                    break;
                 }
                 case ImpalaSqlParser.RULE_columnName: {
+                    // 算术表达式的操作数直接经过 primaryExpression，不一定经过 columnItem
                     if (
+                        (candidateRule.ruleList.includes(ImpalaSqlParser.RULE_primaryExpression) &&
+                            this.isQualifiedNameDot(tokenRanges, allTokens[caretTokenIndex])) ||
                         candidateRule.ruleList.includes(ImpalaSqlParser.RULE_columnItem) ||
                         candidateRule.ruleList.includes(ImpalaSqlParser.RULE_havingClause) ||
                         candidateRule.ruleList.includes(ImpalaSqlParser.RULE_whereClause) ||
