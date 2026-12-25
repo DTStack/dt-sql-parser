@@ -156,7 +156,14 @@ export class PostgreSQL extends BasicSQL<PostgreSqlLexer, ProgramContext, Postgr
                     break;
                 }
                 case PostgreSqlParser.RULE_columnNamePath: {
+                    // 仅为 SELECT 运算表达式补齐缺失的列，避免改变已有字段和函数的候选顺序
+                    const { ruleList } = candidateRule;
                     if (
+                        (!candidates.rules.has(PostgreSqlParser.RULE_columnName) &&
+                            ruleList.includes(PostgreSqlParser.RULE_targetEl) &&
+                            ruleList[ruleList.length - 2] ===
+                                PostgreSqlParser.RULE_primaryExpression &&
+                            this.isQualifiedNameDot(tokenRanges, allTokens[caretTokenIndex])) ||
                         candidateRule.ruleList.includes(PostgreSqlParser.RULE_groupClause) ||
                         candidateRule.ruleList.includes(PostgreSqlParser.RULE_sortClause) ||
                         candidateRule.ruleList.includes(PostgreSqlParser.RULE_limitClause) ||

@@ -62,6 +62,15 @@ export class FlinkSQL extends BasicSQL<FlinkSqlLexer, ProgramContext, FlinkSqlPa
         ...this.excludeKeywordRules,
     ]);
 
+    // 只有表达式中的引用才是字段，函数参数的候选起点有时会落在点号上
+    protected override readonly qualifiedColumnRule = {
+        rule: FlinkSqlParser.RULE_dereferenceDefinition,
+        parent: FlinkSqlParser.RULE_primaryExpression,
+        recoverPrefixIn: FlinkSqlParser.RULE_functionParam,
+    };
+
+    protected override readonly tableQualifierTokens = new Set([FlinkSqlLexer.DIG_LITERAL]);
+
     protected get splitListener() {
         return new FlinkSqlSplitListener();
     }

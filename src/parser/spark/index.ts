@@ -57,6 +57,12 @@ export class SparkSQL extends BasicSQL<SparkSqlLexer, ProgramContext, SparkSqlPa
         ...this.excludeKeywordRules,
     ]);
 
+    protected override readonly tableQualifierTokens = new Set([
+        SparkSqlLexer.KW_TRUE,
+        SparkSqlLexer.KW_FALSE,
+        SparkSqlLexer.KW_NULL,
+    ]);
+
     protected get splitListener() {
         return new SparkSqlSplitListener();
     }
