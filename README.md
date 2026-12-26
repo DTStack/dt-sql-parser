@@ -63,7 +63,7 @@ For instance, one can consider using `MySQL` as an example:
 const mysql = new MySQL();
 ```
 
-The following usage examples will utilize the `MySQL`, and the Parser for other SQL types will be used in a similar manner as `MySQL`.
+Unless otherwise noted, the examples below use `MySQL`.
 
 ### Syntax Validation
 First instanced a Parser object, then call the **validate** method on the SQL instance to validate the sql content, if failed returns an array includes **error** message.
@@ -94,6 +94,58 @@ console.log(errors);
 */
 ```
 
+
+### Validate SQL and get the parse tree
+
+Use `validateAndGetTree(sql)` when you need both syntax errors and the full parse tree. It reuses the tree built during validation, so you can skip a separate `parse(sql)` call.
+
+```typescript
+import { SparkSQL } from 'dt-sql-parser';
+
+const spark = new SparkSQL();
+const { errors, tree } = spark.validateAndGetTree('SELECT 1; SELECT 2;');
+console.log(errors); // []
+console.log(tree.singleStatement().length); // 2
+```
+
+Treat `errors` and `tree` as read-only because the parser may cache them. Use `validate(sql)` for diagnostics alone or `parse(sql)` if you need a separate tree to modify.
+
+### Parse SQL in a Web Worker
+
+Parsing is synchronous. For large SQL inputs, run it in a Web Worker to keep the page responsive. This example uses Vite with two files in the same directory. The worker keeps the tree and sends only the errors and statement count back to the page.
+
+**`sql.worker.ts`**
+
+```typescript
+import { SparkSQL } from 'dt-sql-parser';
+
+const spark = new SparkSQL();
+
+self.onmessage = ({ data }: MessageEvent<{ id: number; sql: string }>) => {
+    const { errors, tree } = spark.validateAndGetTree(data.sql);
+    const statementCount = errors.length ? null : tree.singleStatement().length;
+    self.postMessage({ id: data.id, errors, statementCount });
+};
+```
+
+**`main.ts`**
+
+```typescript
+const worker = new Worker(new URL('./sql.worker.ts', import.meta.url), { type: 'module' });
+let latestId = 0;
+
+worker.onmessage = ({ data }) => {
+    if (data.id === latestId) console.log(data.errors, data.statementCount);
+};
+
+function analyze(sql: string) {
+    worker.postMessage({ id: ++latestId, sql });
+}
+
+analyze('SELECT 1; SELECT 2;');
+```
+
+Call `analyze(sql)` on each edit to reuse the worker and parser. The request ID lets the page ignore stale results. Call `worker.terminate()` when you dispose of the editor.
 
 ### Tokenizer
 

@@ -60,7 +60,7 @@ import { MySQL, FlinkSQL, SparkSQL, HiveSQL, PostgreSQL, TrinoSQL, ImpalaSQL, Ge
 const mysql = new MySQL();
 ```
 
-下文中的使用示例将使用 `MySQL`，其他 SQL 类型的 Parser 使用方式与`MySQL` 相同。
+除非特别说明，下文示例使用 `MySQL`。
 
 ### 语法校验（Syntax Validation）
 先实例化 SQL 类，然后调用 SQL 实例上的 `validate` 方法对 SQL 语句进行校验，如果校验失败，则返回一个包含 `error` 信息的数组。
@@ -90,6 +90,58 @@ console.log(errors);
 */
 ```
 
+
+### 校验 SQL 并获取语法树
+
+同时需要语法错误和完整语法树时，可以调用 `validateAndGetTree(sql)`。它会复用校验过程中生成的语法树，无需再调用一次 `parse(sql)`。
+
+```typescript
+import { SparkSQL } from 'dt-sql-parser';
+
+const spark = new SparkSQL();
+const { errors, tree } = spark.validateAndGetTree('SELECT 1; SELECT 2;');
+console.log(errors); // []
+console.log(tree.singleStatement().length); // 2
+```
+
+解析器可能会缓存 `errors` 和 `tree`，请只读使用。只需要语法错误时，调用 `validate(sql)` 即可。如果需要修改语法树，请调用 `parse(sql)` 获取独立的树。
+
+### 在 Web Worker 中解析 SQL
+
+SQL 解析是同步操作。处理较长的 SQL 时，可以将解析放在 Web Worker 中执行，避免阻塞页面渲染。下面以 Vite 为例，将两个文件放在同一目录下。语法树留在 Worker 内，页面只接收语法错误和语句数量。
+
+**`sql.worker.ts`**
+
+```typescript
+import { SparkSQL } from 'dt-sql-parser';
+
+const spark = new SparkSQL();
+
+self.onmessage = ({ data }: MessageEvent<{ id: number; sql: string }>) => {
+    const { errors, tree } = spark.validateAndGetTree(data.sql);
+    const statementCount = errors.length ? null : tree.singleStatement().length;
+    self.postMessage({ id: data.id, errors, statementCount });
+};
+```
+
+**`main.ts`**
+
+```typescript
+const worker = new Worker(new URL('./sql.worker.ts', import.meta.url), { type: 'module' });
+let latestId = 0;
+
+worker.onmessage = ({ data }) => {
+    if (data.id === latestId) console.log(data.errors, data.statementCount);
+};
+
+function analyze(sql: string) {
+    worker.postMessage({ id: ++latestId, sql });
+}
+
+analyze('SELECT 1; SELECT 2;');
+```
+
+每次编辑后调用 `analyze(sql)`，即可复用同一个 Worker 和解析器。页面根据请求 ID 忽略过期结果。销毁编辑器时，调用 `worker.terminate()` 释放资源。
 
 ### 词法分析（Tokenizer）
 
