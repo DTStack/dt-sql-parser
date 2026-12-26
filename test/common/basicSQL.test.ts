@@ -1,5 +1,8 @@
 import { FlinkSQL } from 'src/parser/flink';
+import { GenericSQL } from 'src/parser/generic';
+import { SparkSQL } from 'src/parser/spark';
 import { FlinkSqlLexer } from 'src/lib/flink/FlinkSqlLexer';
+import { SparkSqlParser } from 'src/lib/spark/SparkSqlParser';
 import { ErrorListener } from 'src/parser/common/parseErrorListener';
 import { CommonTokenStream } from 'antlr4ng';
 
@@ -84,6 +87,44 @@ describe('BasicSQL unit tests', () => {
         expect(parseTree).not.toBeUndefined();
         expect(parseTree).not.toBeNull();
         expect(errors.length).not.toBe(0);
+    });
+
+    test('validateAndGetTree parses valid SQL only once and reuses the tree', () => {
+        const parser = new SparkSQL();
+        const sql = 'SELECT id FROM orders';
+        const program = jest.spyOn(SparkSqlParser.prototype, 'program');
+        try {
+            const { errors, tree } = parser.validateAndGetTree(sql);
+            expect(errors).toEqual([]);
+            expect(parser.validateAndGetTree(sql).tree).toBe(tree);
+            expect(program).toHaveBeenCalledTimes(1);
+        } finally {
+            program.mockRestore();
+        }
+    });
+
+    test('validateAndGetTree preserves multi-statement diagnostics and the full parse tree', () => {
+        const sql = 'SELCT 1;\nSELCT 2;';
+        const reference = new SparkSQL();
+        const expectedErrors = reference.validate(sql);
+        const expectedTree = reference.parse(sql, () => {});
+        const recognizer = reference.createParser(sql);
+        const { errors, tree } = new SparkSQL().validateAndGetTree(sql);
+
+        expect(errors).toHaveLength(2);
+        expect(errors).toEqual(expectedErrors);
+        expect(tree.toStringTree(recognizer)).toBe(expectedTree.toStringTree(recognizer));
+    });
+
+    test('validateAndGetTree returns the current tree when diagnostics are disabled', () => {
+        const parser = new GenericSQL({ diagnostics: false });
+        parser.getAllTokens('SELECT 1');
+        const sql = 'SELECT * FROM';
+        const { errors, tree } = parser.validateAndGetTree(sql);
+
+        expect(errors).toEqual([]);
+        expect(tree.getText()).toBe(parser.parse(sql, () => {}).getText());
+        expect(parser.getParsedInput()).toBe('SELECT 1');
     });
 
     test('Reset shared DFA caches and reparse the same input', () => {

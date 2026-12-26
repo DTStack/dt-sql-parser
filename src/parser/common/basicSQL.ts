@@ -311,6 +311,17 @@ export abstract class BasicSQL<
     }
 
     /**
+     * 校验并返回全文语法树，结果可能与解析器缓存共享，请只读使用
+     */
+    public validateAndGetTree(input: string): { errors: ParseError[]; tree: PRC } {
+        const errors = this.validate(input);
+        // GenericSQL 关闭诊断时会跳过校验，不能直接复用上一次输入的语法树
+        const tree =
+            this._parsedInput === input && this._parseTree ? this._parseTree : this.parse(input);
+        return { errors, tree };
+    }
+
+    /**
      * Validate each statement fragment independently and collect all errors.
      */
     private validateStatements(statements: { text: string; start: number }[]): ParseError[] {
